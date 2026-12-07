@@ -58,6 +58,11 @@
           <p>Target band 0.44–0.56 <span>Breaks at 0.72</span></p>
         </div>
         <p id="trial-status" class="trial-status" role="status">Hold the object within the target force band for 1.2 seconds.</p>
+        <div class="drive">
+          <button type="button" id="open" disabled>Open <kbd>↓</kbd></button>
+          <button type="button" id="close" disabled>Close <kbd>↑</kbd></button>
+        </div>
+        <p class="hint">Hold an arrow key or a button. Release to stop moving.</p>
       </section>
 
       <section class="controls" aria-labelledby="trial-title">
@@ -77,11 +82,6 @@
         <input id="seed" type="number" min="1" max="4294967295" step="1" value="1006" required>
         <p class="hint">Keep the same object and seed to compare feedback modes.</p>
         <button type="button" class="start" id="start">Start trial</button>
-        <div class="drive">
-          <button type="button" id="open" disabled>Open <kbd>↓</kbd></button>
-          <button type="button" id="close" disabled>Close <kbd>↑</kbd></button>
-        </div>
-        <p class="hint">Hold an arrow key or a button. Release to stop moving.</p>
       </section>
     </div>
 

@@ -94,9 +94,10 @@ button:disabled { color: var(--text-muted); opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .start { background: var(--accent); color: var(--accent-text); margin-top: .35rem; }
 .start:disabled { background: #253b3c; }
-.drive { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.drive { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .9rem; }
 .drive button { touch-action: none; }
 .drive button[data-active="true"] { color: var(--accent); border-color: var(--accent); }
+.drive + .hint { margin-top: .45rem; }
 kbd { margin-left: .2rem; color: var(--text-muted); }
 
 .history { margin-top: 1rem; }

@@ -122,6 +122,9 @@ function start() {
   element('trial-status').textContent = label;
   draw(trial, settings.feedback !== 'position');
   setRunning(true);
+  if (window.matchMedia('(max-width: 680px)').matches) {
+    document.querySelector('.instrument').scrollIntoView({ block: 'start' });
+  }
   timer = setInterval(tick, STEP_SECONDS * 1000);
 }
 
