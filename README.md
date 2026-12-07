@@ -6,9 +6,9 @@ ForceLoop is a browser simulator for one question in neuroprosthetics. **Can for
 
 ## Try it
 
-1. Pick **Familiar** and **Position + force**. Hold ↑ to close and ↓ to open. Keep the force between 0.44 and 0.56 for 1.2 seconds.
-2. Switch to **Stiffer** and repeat the trial with the same seed in all three feedback conditions. The seed reproduces the object and synthetic signal noise.
-3. Compare the outcomes and export your trial log as CSV. The conditions are position only, immediate force feedback, and force feedback delayed by 480 ms.
+- **Challenge** starts with a guided grip and then keeps the stiffer object and seed fixed through three stages: position only, immediate force, and force delayed by 480 ms. Any completed attempt advances. You can retry a stage and compare your latest result in each condition.
+- **Free lab** lets you choose the object, feedback mode, and seed. Hold ↑ to close and ↓ to open, or use the on-screen buttons. Keep the force between 0.44 and 0.56 for 1.2 seconds.
+- After a trial, play or scrub the force trace and see when it entered or left the target band. The delayed stage shows the true force and the cue you saw. Trial summaries and the latest replay survive a reload in the same browser, and the trial summaries can be exported as CSV.
 
 For local use, serve the repository with Python and open [localhost:8000](http://localhost:8000):
 
@@ -43,7 +43,7 @@ The automated controller adjusts its command based on the error between its forc
 | Familiar | 60/60 | 60/60 | 60/60 |
 | Stiffer / transfer | 9/60 | 60/60 | 21/60 |
 
-Each entry is the number of simulated trials that achieved a stable grip. The familiar block shows a timing difference even when success is identical. The median successful trial took 2.48 s with immediate force and 4.28 s with delayed force. These are deterministic outcomes of this model and fixed controller. The controller that assumes familiar stiffness is sensitive to a change in material, and the delayed controller uses the same gain as the immediate one. Browser trial logs describe individual interactions in a tab. Evaluating learning across people would require a separate study with a defined protocol.
+Each entry is the number of simulated trials that achieved a stable grip. The familiar block shows a timing difference even when success is identical. The median successful trial took 2.48 s with immediate force and 4.28 s with delayed force. These are deterministic outcomes of this model and fixed controller. The controller that assumes familiar stiffness is sensitive to a change in material, and the delayed controller uses the same gain as the immediate one. The browser challenge uses a fixed order and describes individual attempts. The order allows practice to influence later attempts, so the challenge comparison is descriptive.
 
 ## Research context
 

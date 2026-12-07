@@ -14,7 +14,7 @@
       <div>
         <p class="project">ForceLoop</p>
         <h1>Find the right grip.</h1>
-        <p class="intro">Control a simulated prosthesis. Try the same grip with and without force feedback, then see what happens when the object gets stiffer.</p>
+        <p class="intro">Get a feel for a simulated prosthesis, then take on the same fragile object with three kinds of feedback.</p>
       </div>
       <a class="repo" href="https://github.com/JP-Mendez/forceloop-bci">Source on GitHub ↗</a>
     </header>
@@ -26,9 +26,12 @@
             <h2 id="gripper-title">Gripper</h2>
             <p id="object-label">Familiar object</p>
           </div>
-          <div class="timing">
-            <span>Time left</span>
-            <strong id="timer">14.0 s</strong>
+          <div class="instrument-actions">
+            <button type="button" id="pause" hidden>Pause</button>
+            <div class="timing">
+              <span>Time left</span>
+              <strong id="timer">14.0 s</strong>
+            </div>
           </div>
         </div>
         <div class="stage" aria-hidden="true">
@@ -56,6 +59,11 @@
             <span id="force-pointer" class="scale-pointer"></span>
           </div>
           <p>Target band 0.44–0.56 <span>Breaks at 0.72</span></p>
+          <div class="hold" id="hold">
+            <span id="force-cue">Bring the force into range</span>
+            <progress id="hold-progress" aria-label="Time in range from the feedback signal" max="1.2" value="0"></progress>
+            <span id="hold-time">0.0 / 1.2 s</span>
+          </div>
         </div>
         <p id="trial-status" class="trial-status" role="status">Hold the object within the target force band for 1.2 seconds.</p>
         <div class="drive">
@@ -66,30 +74,67 @@
       </section>
 
       <section class="controls" aria-labelledby="trial-title">
-        <h2 id="trial-title">Set up a trial</h2>
-        <label for="block">Object</label>
-        <select id="block">
-          <option value="familiar">Familiar</option>
-          <option value="transfer">Stiffer</option>
-        </select>
-        <label for="feedback">Feedback</label>
-        <select id="feedback">
-          <option value="position">Position only</option>
-          <option value="force">Position + force</option>
-          <option value="delayed">Force with 480 ms delay</option>
-        </select>
-        <label for="seed">Trial seed</label>
-        <input id="seed" type="number" min="1" max="4294967295" step="1" value="1006" required>
-        <p class="hint">Keep the same object and seed to compare feedback modes.</p>
+        <h2 id="trial-title">Choose your mode</h2>
+        <div class="modes" aria-label="Play mode" role="group">
+          <button type="button" id="challenge-mode" aria-pressed="true">Challenge</button>
+          <button type="button" id="free-mode" aria-pressed="false">Free lab</button>
+        </div>
+        <div id="challenge-setup">
+          <ol id="stages" class="stages" aria-label="Challenge stages"></ol>
+          <p id="stage-hint" class="stage-hint" aria-live="polite"></p>
+        </div>
+        <div id="free-setup" class="free-setup" hidden>
+          <label for="block">Object</label>
+          <select id="block">
+            <option value="familiar">Familiar</option>
+            <option value="transfer">Stiffer</option>
+          </select>
+          <label for="feedback">Feedback</label>
+          <select id="feedback">
+            <option value="position">Position only</option>
+            <option value="force">Position + force</option>
+            <option value="delayed">Force with 480 ms delay</option>
+          </select>
+          <label for="seed">Trial seed</label>
+          <input id="seed" type="number" min="1" max="4294967295" step="1" value="1006" required>
+          <p class="hint">Keep the same object and seed to compare feedback modes.</p>
+        </div>
         <button type="button" class="start" id="start">Start trial</button>
+        <button type="button" id="next-stage" hidden>Next stage →</button>
       </section>
     </div>
+
+    <section id="replay" class="history" hidden aria-labelledby="replay-title">
+      <div class="history-header">
+        <h2 id="replay-title">Last trial replay</h2>
+        <button type="button" id="play-replay">Play replay</button>
+      </div>
+      <p id="debrief" class="debrief"></p>
+      <figure>
+        <canvas id="force-plot" class="force-plot" role="img" aria-label="Measured force over time" aria-describedby="debrief"></canvas>
+        <figcaption class="plot-legend">
+          <span class="legend-actual">Actual force</span>
+          <span class="legend-delayed" id="delayed-legend" hidden>Delayed cue</span>
+          <span class="legend-target">Target band</span>
+        </figcaption>
+      </figure>
+      <label for="scrubber" class="scrub-label">Scrub through the trial</label>
+      <input type="range" id="scrubber" min="0" max="0" value="0" step="1">
+      <output for="scrubber" id="sample-readout" class="sample-readout"></output>
+    </section>
+
+    <section id="comparison" class="history" hidden aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Your transfer comparison</h2>
+      <p class="hint" id="comparison-note">Same object and seed, one latest result per feedback condition.</p>
+      <dl id="comparison-outcomes" class="comparison-outcomes" aria-describedby="comparison-note"></dl>
+    </section>
 
     <section id="history" class="history" hidden aria-labelledby="history-title">
       <div class="history-header">
         <h2 id="history-title">Your trials</h2>
         <button type="button" id="export">Export CSV</button>
       </div>
+      <p id="storage-note" class="hint" hidden>Export CSV to keep a copy of this session's results.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">Object</th><th scope="col">Seed</th><th scope="col">Feedback</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Peak force</th></tr></thead>
@@ -101,7 +146,7 @@
     <details>
       <summary>How the simulation works</summary>
       <p>Your input represents intended movement. Two synthetic channels encode it, and a decoder fitted by ridge regression estimates the command that moves the gripper. The force depends on the position and the stiffness of the simulated object. Force feedback shows either the current measurement or one delayed by 480 milliseconds.</p>
-      <p>The repository includes a paired benchmark of three feedback conditions and a Python script to summarize their results. Your browser trials stay in this tab until you export them.</p>
+      <p>The repository includes a paired benchmark of three feedback conditions and a Python script to summarize their results. Your trial results are stored in this browser, and you can export them as CSV.</p>
     </details>
   </main>
 </body>
