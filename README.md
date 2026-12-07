@@ -4,6 +4,20 @@ ForceLoop is a browser simulator for one question in neuroprosthetics. **Can for
 
 [Open the simulator](https://jp-mendez.github.io/forceloop-bci/)
 
+## Decode real implant data
+
+The [Implant data lab](https://jp-mendez.github.io/forceloop-bci/implant.html) decodes hand velocity from open intracortical recordings of a macaque reaching task. Follow the recorded and estimated paths side by side, inspect how many spikes a unit fired in the selected window, or limit the fitted decoder to its 16 highest-weight units. The browser runs the frozen ridge model on real binned spike counts.
+
+The lab uses 107 units from DANDI MC_Maze_Small. The model fits 75 complete reaches and is evaluated on 25 separate reaches from the archive's labeled validation split.
+
+| Inputs used at evaluation | Velocity R² | Velocity RMSE |
+| --- | ---: | ---: |
+| All 107 units | 0.1682 | 0.3364 m/s |
+| 16 largest fitted weight vectors | 0.1979 | 0.3304 m/s |
+| Training-mean baseline | −0.0004 | 0.3690 m/s |
+
+These results describe offline decoding in one recording dataset from one macaque. The 16-unit comparison evaluates the same trained model with some inputs set to their training means. See [data provenance, attribution, and reproduction](data/README.md).
+
 ## Try it
 
 - **Challenge** starts with a guided grip and then keeps the stiffer object and seed fixed through three stages: position only, immediate force, and force delayed by 480 ms. Any completed attempt advances. You can retry a stage and compare your latest result in each condition.

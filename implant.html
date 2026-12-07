@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Decode recorded hand velocity from public intracortical spike data in ForceLoop.">
+  <title>Implant data | ForceLoop</title>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./implant.css">
+  <script type="module" src="./src/implant.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <p class="project">ForceLoop</p>
+        <h1>Decode a real reach.</h1>
+        <p class="intro">Use intracortical spike recordings to estimate hand velocity. Compare the decoder's trace with the motion recorded in the same reach.</p>
+      </div>
+      <nav class="site-nav" aria-label="ForceLoop labs">
+        <a class="repo" href="./index.html">← Grip simulator</a>
+        <a class="repo" href="https://dandiarchive.org/dandiset/000140/0.220113.0408">Source data ↗</a>
+      </nav>
+    </header>
+
+    <p id="load-status" role="status">Loading the public recording excerpt…</p>
+    <div id="implant-lab" hidden>
+      <p class="dataset-description" id="data-summary"></p>
+      <div class="lab">
+        <section class="instrument" aria-labelledby="path-title">
+          <div class="instrument-header">
+            <h2 id="path-title">Reach trajectory</h2>
+            <span id="frame-time" class="time-readout"></span>
+          </div>
+          <figure>
+            <canvas class="reach-plot" id="reach-plot" role="img" aria-label="Recorded and decoded reach trajectories from a common origin" aria-describedby="reach-description"></canvas>
+            <figcaption class="plot-legend">
+              <span class="legend-actual">Recorded</span>
+              <span class="legend-delayed">Decoded</span>
+            </figcaption>
+          </figure>
+          <p class="hint" id="reach-description">Both traces start at the origin. Each step adds velocity × elapsed time.</p>
+          <div class="frame-controls">
+            <button type="button" id="play-reach">Play reach</button>
+            <label for="reach-frame">Time window</label>
+            <input type="range" min="0" max="0" value="0" step="1" id="reach-frame">
+          </div>
+          <dl class="comparison-outcomes velocity-readouts">
+            <div><dt>Recorded velocity</dt><dd id="actual-velocity"></dd></div>
+            <div><dt>Decoded velocity</dt><dd id="decoded-velocity"></dd></div>
+            <div><dt>Velocity error</dt><dd id="frame-error"></dd></div>
+          </dl>
+        </section>
+
+        <section class="controls" aria-labelledby="decoder-title">
+          <h2 id="decoder-title">Test the decoder</h2>
+          <label for="trial-select">Held-out reach</label>
+          <select id="trial-select"></select>
+          <label for="decoder-inputs">Inputs used</label>
+          <select id="decoder-inputs">
+            <option value="all">All recorded units</option>
+            <option value="top">16 highest-weight units</option>
+            <option value="baseline">Training-mean baseline</option>
+          </select>
+          <p class="hint" id="decoder-input-note"></p>
+          <div class="decoder-score">
+            <p class="hint">Across all held-out reaches</p>
+            <dl>
+              <div><dt>Velocity R²</dt><dd id="heldout-r2"></dd></div>
+              <div><dt>Velocity RMSE</dt><dd id="heldout-error"></dd></div>
+            </dl>
+            <p id="reach-score" class="hint"></p>
+          </div>
+          <label for="unit-select">Inspect a recorded unit</label>
+          <select id="unit-select"></select>
+          <p id="unit-reading" class="unit-reading"></p>
+        </section>
+      </div>
+
+      <details>
+        <summary>How to explain the decoder</summary>
+        <ol class="explain-steps">
+          <li>Count how many spikes each sorted unit fired in a 50 ms window. That gives one row of inputs.</li>
+          <li>Fit two linear equations on the training reaches, one for horizontal velocity and one for vertical velocity. Ridge regression keeps large weights in check.</li>
+          <li>Apply the frozen weights to new reaches and compare the estimate with hand velocity derived from tracked hand positions. The baseline uses the average training velocity.</li>
+        </ol>
+        <p>In the 16-unit view, omitted inputs take their training means. This probes the fitted model without retraining it. Evaluation uses one macaque in one recording dataset, with offline decoding of hand motion.</p>
+        <p>RMSE is the root mean square of the velocity error, in m/s. R² compares squared error with the variation in the held-out velocities. It measures explained variation, rather than counting correct predictions.</p>
+        <p>Churchland &amp; Kaufman (2022), MC_Maze_Small, DANDI 000140, version 0.220113.0408. The excerpt consists of binned spike counts and aligned hand velocity. <a href="https://dandiarchive.org/dandiset/000140/0.220113.0408">Open the archive record</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

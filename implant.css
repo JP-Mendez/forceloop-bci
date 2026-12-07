@@ -1,0 +1,44 @@
+.dataset-description {
+  margin: -0.35rem 0 1rem;
+  color: var(--text-muted);
+  font-size: .87rem;
+  line-height: 1.5;
+}
+.reach-plot {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 38vw, 370px);
+}
+.time-readout, .decoder-score dd, .velocity-readouts dd { font-variant-numeric: tabular-nums; }
+.time-readout { color: var(--text-muted); font-size: .83rem; }
+.frame-controls {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .15rem .9rem;
+  align-items: center;
+  margin-top: .8rem;
+}
+.frame-controls button { grid-row: span 2; }
+.frame-controls label { color: var(--text-muted); font-size: .79rem; }
+.frame-controls input { width: 100%; margin: 0; accent-color: var(--accent); }
+.velocity-readouts { margin-top: .95rem; }
+.velocity-readouts dd { font-size: .9rem; }
+.decoder-score {
+  padding: .75rem 0;
+  margin-block: .12rem;
+  border-block: 1px solid var(--border);
+}
+.decoder-score dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .55rem;
+  margin-block: .5rem;
+}
+.decoder-score dt { color: var(--text-muted); font-size: .78rem; }
+.decoder-score dd { margin: .12rem 0 0; color: var(--accent); font-weight: 650; }
+.unit-reading { color: var(--accent); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.explain-steps { padding-inline-start: 1.4rem; }
+.explain-steps li + li { margin-top: .45rem; }
+@media (max-width: 680px) {
+  .velocity-readouts { grid-template-columns: 1fr 1fr; }
+}
