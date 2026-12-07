@@ -1,0 +1,54 @@
+# ForceLoop
+
+ForceLoop is a browser simulator for one question in neuroprosthetics. **Can force feedback help a gripper handle an unfamiliar object, and what happens if the feedback arrives late?**
+
+[Open the simulator](https://jp-mendez.github.io/forceloop-bci/)
+
+## Try it
+
+1. Pick **Familiar** and **Position + force**. Hold ↑ to close and ↓ to open. Keep the force between 0.44 and 0.56 for 1.2 seconds.
+2. Switch to **Stiffer** and repeat the trial with the same seed in all three feedback conditions. The seed reproduces the object and synthetic signal noise.
+3. Compare the outcomes and export your trial log as CSV. The conditions are position only, immediate force feedback, and force feedback delayed by 480 ms.
+
+For local use, serve the repository with Python and open [localhost:8000](http://localhost:8000):
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+## From intention to movement
+
+The arrow keys supply a signed movement intention. Two synthetic channels encode it with bounded noise. Ridge regression learns a two-channel linear decoder from 121 labeled synthetic examples. The decoded command moves the gripper. Object stiffness converts grip position into force, and the optional force channel closes the feedback loop. The simulator uses dimensionless force and position; the two synthetic channels are a simplified model of what a decoder receives.
+
+| Concept | Where to look |
+| --- | --- |
+| Linear algebra and regression | [Synthetic encoder and ridge fit](src/simulation.mjs) |
+| Discrete control and signal latency | [Trial update and controller](src/simulation.mjs) |
+| Simulation and paired analysis | [CSV generator](src/benchmark.mjs) and [Python summary](analysis/paired_summary.py) |
+
+## Reproduce the benchmark
+
+Requires Node.js 20+ and Python 3.10+. The simulator and analysis use the standard libraries.
+
+```sh
+node --test
+node src/benchmark.mjs 60 1000 > results.csv
+python3 analysis/paired_summary.py results.csv
+```
+
+The automated controller adjusts its command based on the error between its force estimate and the target. The position-only condition estimates force using the familiar stiffness. The two force conditions read the simulated sensor, with either immediate or delayed observations. Within each block, all conditions use the same 60 seeds. Each seed fixes the object stiffness, the noise sequence, and the starting position. The decoder and controller gain stay fixed.
+
+| Object | Position only | Immediate force | Force delayed by 480 ms |
+| --- | ---: | ---: | ---: |
+| Familiar | 60/60 | 60/60 | 60/60 |
+| Stiffer / transfer | 9/60 | 60/60 | 21/60 |
+
+Each entry is the number of simulated trials that achieved a stable grip. The familiar block shows a timing difference even when success is identical. The median successful trial took 2.48 s with immediate force and 4.28 s with delayed force. These are deterministic outcomes of this model and fixed controller. The controller that assumes familiar stiffness is sensitive to a change in material, and the delayed controller uses the same gain as the immediate one. Browser trial logs describe individual interactions in a tab. Evaluating learning across people would require a separate study with a defined protocol.
+
+## Research context
+
+- Flesher et al. (2021) studied the role of artificial touch in controlling a robotic arm. ForceLoop takes its feedback question from this line of work. [Science](https://doi.org/10.1126/science.abd0380)
+- Merel et al. (2016) used simulated closed-loop control to study neuroprosthetic decoding. [PLOS Computational Biology](https://doi.org/10.1371/journal.pcbi.1004948)
+- Costello's BCI Simulator is another open project for experimenting with closed-loop cursor control. [BCI Simulator](https://github.com/jtcostello/bcisimulator)
+
+Maintained by Juan Pablo Méndez Cárdenas. Initial implementation developed with assistance from OpenAI Codex. [MIT license](LICENSE)

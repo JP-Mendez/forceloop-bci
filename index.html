@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser-based experiment on force feedback in a simulated neural prosthesis.">
+  <title>ForceLoop | Neural prosthesis simulator</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <p class="project">ForceLoop</p>
+        <h1>Find the right grip.</h1>
+        <p class="intro">Control a simulated prosthesis. Try the same grip with and without force feedback, then see what happens when the object gets stiffer.</p>
+      </div>
+      <a class="repo" href="https://github.com/JP-Mendez/forceloop-bci">Source on GitHub ↗</a>
+    </header>
+
+    <div class="lab">
+      <section class="instrument" aria-labelledby="gripper-title">
+        <div class="instrument-header">
+          <div>
+            <h2 id="gripper-title">Gripper</h2>
+            <p id="object-label">Familiar object</p>
+          </div>
+          <div class="timing">
+            <span>Time left</span>
+            <strong id="timer">14.0 s</strong>
+          </div>
+        </div>
+        <div class="stage" aria-hidden="true">
+          <div class="jaw jaw-left"></div>
+          <div class="sample"></div>
+          <div class="jaw jaw-right"></div>
+        </div>
+        <div class="readings">
+          <div class="reading">
+            <span>Grip position</span>
+            <strong id="position">5%</strong>
+          </div>
+          <div class="reading">
+            <span>Decoded command</span>
+            <strong id="command">0.00</strong>
+          </div>
+          <div class="reading">
+            <span>Force</span>
+            <strong id="force">Hidden</strong>
+          </div>
+        </div>
+        <div id="force-feedback" class="force-feedback" hidden>
+          <div id="force-scale" class="scale" role="meter" aria-label="Simulated grip force" aria-valuemin="0" aria-valuemax="0.72" aria-valuenow="0">
+            <span class="target-band"></span>
+            <span id="force-pointer" class="scale-pointer"></span>
+          </div>
+          <p>Target band 0.44–0.56 <span>Breaks at 0.72</span></p>
+        </div>
+        <p id="trial-status" class="trial-status" role="status">Hold the object within the target force band for 1.2 seconds.</p>
+      </section>
+
+      <section class="controls" aria-labelledby="trial-title">
+        <h2 id="trial-title">Set up a trial</h2>
+        <label for="block">Object</label>
+        <select id="block">
+          <option value="familiar">Familiar</option>
+          <option value="transfer">Stiffer</option>
+        </select>
+        <label for="feedback">Feedback</label>
+        <select id="feedback">
+          <option value="position">Position only</option>
+          <option value="force">Position + force</option>
+          <option value="delayed">Force with 480 ms delay</option>
+        </select>
+        <label for="seed">Trial seed</label>
+        <input id="seed" type="number" min="1" max="4294967295" step="1" value="1006" required>
+        <p class="hint">Keep the same object and seed to compare feedback modes.</p>
+        <button type="button" class="start" id="start">Start trial</button>
+        <div class="drive">
+          <button type="button" id="open" disabled>Open <kbd>↓</kbd></button>
+          <button type="button" id="close" disabled>Close <kbd>↑</kbd></button>
+        </div>
+        <p class="hint">Hold an arrow key or a button. Release to stop moving.</p>
+      </section>
+    </div>
+
+    <section id="history" class="history" hidden aria-labelledby="history-title">
+      <div class="history-header">
+        <h2 id="history-title">Your trials</h2>
+        <button type="button" id="export">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Object</th><th scope="col">Seed</th><th scope="col">Feedback</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Peak force</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details>
+      <summary>How the simulation works</summary>
+      <p>Your input represents intended movement. Two synthetic channels encode it, and a decoder fitted by ridge regression estimates the command that moves the gripper. The force depends on the position and the stiffness of the simulated object. Force feedback shows either the current measurement or one delayed by 480 milliseconds.</p>
+      <p>The repository includes a paired benchmark of three feedback conditions and a Python script to summarize their results. Your browser trials stay in this tab until you export them.</p>
+    </details>
+  </main>
+</body>
+</html>
